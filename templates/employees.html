@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>LLM Proxy | Manage Employees</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Icon Fonts -->
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Libraries -->
+    <link href="../static/assets1/lib/animate/animate.min.css" rel="stylesheet">
+    <link href="../static/assets1/lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+    <link href="../static/assets1/lib/lightbox/css/lightbox.min.css" rel="stylesheet">
+
+    <!-- Bootstrap -->
+    <link href="../static/assets1/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Template Styles -->
+    <link href="../static/assets1/css/style.css" rel="stylesheet">
+
+    <style>
+        /* ---------------- Sidebar ---------------- */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 220px;
+            height: 100%;
+            background: linear-gradient(180deg, #052190, #2bb1ff);
+            padding-top: 100px;
+            z-index: 999;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+        }
+        .sidebar h3 {
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+        .sidebar a {
+            display: block;
+            color: #f2f2f2;
+            padding: 12px 20px;
+            font-size: 14px;
+            text-decoration: none;
+            border-radius: 10px;
+            margin: 5px 10px;
+            transition: all 0.3s ease;
+        }
+        .sidebar a i { margin-right: 8px; }
+        .sidebar a:hover,
+        .sidebar a.active { background: rgba(255, 255, 255, 0.15); color: #fff; }
+        .sidebar .logout { background: rgba(255, 0, 0, 0.2); }
+
+        body { background: #0d0d0d; }
+
+        /* ---------------- Main Content ---------------- */
+        .main-content {
+            margin-left: 220px;
+            padding: 90px 30px 30px 30px;
+            background: radial-gradient(circle at top, #e6eef5, #ffffff);
+            min-height: 100vh;
+        }
+
+        /* Admin Content Styling */
+        .admin-content { padding: 30px; }
+        .admin-card { background: white; padding: 25px 20px; border-radius: 15px; margin-bottom: 30px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .admin-card h3 { margin-bottom: 20px; }
+        .emp-table th, .emp-table td { text-align: center; padding: 12px 15px; }
+        .form-control-lg, .form-select-lg { font-size: 14px; }
+        .role-badge { display: inline-block; padding: 4px 10px; background-color: #2bb1ff; color: white; border-radius: 12px; font-size: 13px; }
+    </style>
+</head>
+
+<body>
+
+<!-- Spinner -->
+<div id="spinner" class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
+    <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+        <span class="sr-only">Loading...</span>
+    </div>
+</div>
+
+<!-- Topbar Start -->
+<div class="container-fluid topbar px-0 d-none d-lg-block">
+    <div class="container px-0">
+        <div class="row gx-0 align-items-center" style="height: 45px;">
+            <div class="col-lg-8 text-center text-lg-start mb-lg-0">
+                <div class="d-flex flex-wrap">
+                    <a href="#" class="text-muted me-4"><i class="fas fa-map-marker-alt text-primary me-2"></i>Find A Location</a>
+                    <a href="#" class="text-muted me-4"><i class="fas fa-phone-alt text-primary me-2"></i>+01234567890</a>
+                    <a href="#" class="text-muted me-0"><i class="fas fa-envelope text-primary me-2"></i>Example@gmail.com</a>
+                </div>
+            </div>
+            <div class="col-lg-4 text-center text-lg-end">
+                <div class="d-flex align-items-center justify-content-end">
+                    <a href="#" class="btn btn-primary btn-square rounded-circle nav-fill me-3"><i class="fab fa-facebook-f text-white"></i></a>
+                    <a href="#" class="btn btn-primary btn-square rounded-circle nav-fill me-3"><i class="fab fa-twitter text-white"></i></a>
+                    <a href="#" class="btn btn-primary btn-square rounded-circle nav-fill me-3"><i class="fab fa-instagram text-white"></i></a>
+                    <a href="#" class="btn btn-primary btn-square rounded-circle nav-fill me-0"><i class="fab fa-linkedin-in text-white"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Topbar End -->
+
+<!-- Navbar & Hero Start -->
+<div class="container-fluid sticky-top px-0">
+    <div class="position-absolute bg-dark" style="left: 0; top: 0; width: 100%; height: 100%;"></div>
+    <div class="container px-0">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-white py-3 px-4">
+<a href="index.html" class="navbar-brand p-0">
+    <h1 class=" m-0" style="color: rgb(43, 36, 120);">
+        <i class="fas fa-shield-alt me-3"></i>AI Enterprise Chatbot
+    </h1>
+    <!-- <img src="../static/assets1/img/logo.png" alt="Logo"> -->
+</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                <span class="fa fa-bars"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+                <div class="navbar-nav ms-auto py-0">
+                    <a href="/admin/dashboard" class="nav-item nav-link">Dashboard</a>
+                    <a href="/admin/users" class="nav-item nav-link">Manage Users</a>
+                    <a href="/admin/departments" class="nav-item nav-link">Departments</a>
+                    <a href="/admin/employees" class="nav-item nav-link active">Employees</a>
+                </div>
+                <div class="d-flex align-items-center flex-nowrap pt-xl-0">
+                    <button class="btn btn-primary btn-md-square mx-2" data-bs-toggle="modal" data-bs-target="#searchModal"><i class="fas fa-search"></i></button>
+                    <a href="/register" class="btn btn-primary rounded-pill text-white py-2 px-4 ms-2 flex-wrap flex-sm-shrink-0">Register</a>
+                </div>
+            </div>
+        </nav>
+    </div>
+</div>
+<!-- Navbar & Hero End -->
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <h3>⚙️ Admin Panel</h3>
+    <a href="/admin/dashboard"> <i class="fa fa-home"></i> Dashboard </a>
+    <a href="/admin/users"> <i class="fa fa-users"></i> Manage Users </a>
+    <a href="/admin/departments"> <i class="fa fa-building"></i> Departments </a>
+    <a href="/admin/employees" class="active"> <i class="fa fa-id-badge"></i> Employees </a>
+    <a href="/admin/jailbreak-config"> <i class="fa fa-shield-alt"></i>  LLMProxy Config </a>
+    <a href="/admin/logout" class="logout"> <i class="fa fa-sign-out-alt"></i> Logout </a>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+
+    <!-- Page Header -->
+    <div class="container-fluid page-header mb-5 p-0"
+        style="background-image: url(../static/assets1/img/carousel-4.jpg);">
+        <div class="container text-center py-5">
+            <h1 class="display-3 text-dark mb-3 animated slideInDown">Manage Employees</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb justify-content-center text-uppercase">
+                    <li class="breadcrumb-item"><a href="/admin/dashboard">Home</a></li>
+                    <li class="breadcrumb-item text-white active">Employees</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Admin Content -->
+    <div class="admin-content">
+
+        <!-- Add Employee -->
+        <div class="admin-card">
+            <h3 class="mb-3">➕ Add New Employee</h3>
+            <form method="post" class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Department</label>
+                    <select name="department_id" class="form-select form-select-lg" required>
+                        <option value="">Select Department</option>
+                        {% for d in departments %}
+                            <option value="{{ d.id }}">{{ d.department_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Employee Name</label>
+                    <input type="text" name="name" class="form-control form-control-lg" placeholder="Employee Name" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Email</label>
+                    <input type="email" name="email" class="form-control form-control-lg" placeholder="Email" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Role</label>
+                    <input type="text" name="role" class="form-control form-control-lg" placeholder="HR / Manager / Staff" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Username</label>
+                    <input type="text" name="username" class="form-control form-control-lg" placeholder="Username" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Password</label>
+                    <input type="password" name="password" class="form-control form-control-lg" placeholder="Password" required>
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill">Add Employee</button>
+                </div>
+
+            </form>
+        </div>
+
+        <!-- Employee List -->
+        <div class="admin-card">
+            <h3 class="mb-3">📋 Employee List</h3>
+
+            {% if employees %}
+            <div class="table-responsive">
+                <table class="table align-middle emp-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Department</th>
+                            <th>Role</th>
+                            <th>Username</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for emp in employees %}
+                        <tr>
+                            <td class="fw-semibold">{{ emp.name }}</td>
+                            <td>{{ emp.department_name }}</td>
+                            <td><span class="role-badge">{{ emp.role }}</span></td>
+                            <td>{{ emp.username }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <p class="text-muted">No employees found.</p>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="container-fluid copyright py-4 mt-5">
+        <div class="container">
+            <div class="row g-4 align-items-center">
+                <div class="col-md-6 text-center text-md-start mb-md-0">
+                    <span class="text-body"><a href="#" class="border-bottom text-primary">
+                        <i class="fas fa-copyright text-light me-2"></i>LLMProxy</a>, All right reserved.
+                    </span>
+                </div>
+                <div class="col-md-6 text-center text-md-end text-body">
+                    Designed By <a class="border-bottom text-primary" href="https://htmlcodex.com">HTML Codex</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <a href="#" class="btn btn-primary btn-lg-square back-to-top"><i class="fa fa-arrow-up"></i></a>
+
+</div> <!-- END MAIN CONTENT -->
+
+<!-- JS Libraries -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../static/assets1/lib/wow/wow.min.js"></script>
+<script src="../static/assets1/lib/easing/easing.min.js"></script>
+<script src="../static/assets1/lib/waypoints/waypoints.min.js"></script>
+<script src="../static/assets1/js/main.js"></script>
+
+</body>
+</html>

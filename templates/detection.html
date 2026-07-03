@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>LLM Proxy | Security Runtime</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"/>
+
+    <!-- Bootstrap & Template CSS -->
+    <link href="../static/assets1/css/bootstrap.min.css" rel="stylesheet">
+    <link href="../static/assets1/css/style.css" rel="stylesheet">
+
+    <style>
+        /* ===== SECURITY RUNTIME STYLES ===== */
+        .runtime-box {
+            background: #9bb5ea;
+            color: #e5e7eb;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .runtime-box h4 {
+            color: #000000;
+            margin-bottom: 15px;
+        }
+
+        .runtime-input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            border: 2px solid #334155;
+            background: #ffffff;
+            color: #000000;
+            font-family: monospace;
+        }
+
+        .pipeline-step {
+            display: none;
+            padding: 14px 18px;
+            margin-top: 12px;
+            border-radius: 10px;
+            background: #020617;
+            border-left: 6px solid #38bdf8;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .pipeline-step.success {
+            border-left-color: #22c55e;
+        }
+
+        .pipeline-step.blocked {
+            border-left-color: #ef4444;
+            color: #fecaca;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 220px;
+            height: 100%;
+            background: linear-gradient(180deg, #052190, #2bb1ff);
+            padding-top: 100px;
+            z-index: 999;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar h3 {
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #f2f2f2;
+            padding: 12px 20px;
+            font-size: 14px;
+            text-decoration: none;
+            border-radius: 10px;
+            margin: 5px 10px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar a i {
+            margin-right: 8px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+        }
+
+        .sidebar .logout {
+            background: rgba(255, 0, 0, 0.2);
+        }
+
+        body {
+            background: #0d0d0d;
+        }
+
+        /* ---------------- Main Content ---------------- */
+        .main-content {
+            margin-left: 220px;
+            padding: 90px 30px 30px 30px;
+            background: radial-gradient(circle at top, #e6eef5, #ffffff);
+            min-height: 100vh;
+        }
+
+        /* ----------- Admin Cards (NEW CONTENT STYLING) ----------- */
+        .admin-content h2 {
+            margin-bottom: 25px;
+        }
+
+        .admin-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .admin-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .admin-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+
+        .admin-card h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .admin-card p {
+            font-size: 14px;
+            color: #555;
+        }
+
+        .admin-card a {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 8px 15px;
+            background: #052190;
+            color: white;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .admin-card a:hover {
+            background: #2bb1ff;
+            color: white;
+        }
+
+        .page-header {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        .admin-content {
+    padding: 30px;
+}
+/* --- STAT CARDS --- */
+.admin-stat-card {
+    display: flex;
+    align-items: center;
+    padding: 20px;
+    border-radius: 12px;
+    color: white;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.admin-stat-card i {
+    font-size: 40px;
+    margin-right: 15px;
+}
+.admin-stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+}
+
+/* --- MODERN ADMIN CARDS --- */
+.admin-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 25px;
+}
+
+.modern-card {
+    background: white;
+    padding: 25px 20px;
+    border-radius: 15px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.modern-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+}
+
+.icon-circle {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 15px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 26px;
+}
+
+/* Card decoration (subtle animated background shapes) */
+.card-decor {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    top: -30px;
+    right: -30px;
+    opacity: 0.15;
+    z-index: 0;
+    transition: transform 0.5s ease;
+}
+
+.modern-card:hover .card-decor {
+    transform: scale(1.2) rotate(20deg);
+}
+
+/* Gradient backgrounds */
+.bg-gradient-primary { background: linear-gradient(135deg, #1e3c72, #2a5298); }
+.bg-gradient-warning { background: linear-gradient(135deg, #f7971e, #ffd200); }
+.bg-gradient-success { background: linear-gradient(135deg, #11998e, #38ef7d); }
+.bg-gradient-danger { background: linear-gradient(135deg, #ff416c, #ff4b2b); }
+
+
+/* ===== Runtime Analysis ===== */
+.runtime-box {
+    background: #4974c9;
+    border-radius: 16px;
+    padding: 25px;
+    color: #e5e7eb;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+}
+
+.runtime-step {
+    opacity: 0.3;
+    padding: 15px 20px;
+    margin-bottom: 12px;
+    border-left: 4px solid #374151;
+    background: #111827;
+    border-radius: 10px;
+    transition: all 0.5s ease;
+}
+
+.runtime-step.active {
+    opacity: 1;
+    border-left-color: #38bdf8;
+    background: #020617;
+}
+
+.runtime-step.pass {
+    border-left-color: #22c55e;
+}
+
+.runtime-step.block {
+    border-left-color: #ef4444;
+}
+
+.runtime-log {
+    font-size: 13px;
+    color: #9ca3af;
+    margin-top: 6px;
+    font-family: monospace;
+}
+
+.analysis-input textarea {
+    background: #253478;
+    color: #e5e7eb;
+    border: 1px solid #334155;
+}
+
+.analysis-input textarea:focus {
+    border-color: #38bdf8;
+    box-shadow: none;
+}
+
+.run-btn {
+    background: linear-gradient(135deg, #2563eb, #38bdf8);
+    border: none;
+    padding: 10px 25px;
+    border-radius: 25px;
+    color: white;
+    font-weight: 600;
+}
+
+
+    </style>
+</head>
+
+<body>
+<!-- Spinner -->
+<div id="spinner"
+    class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
+    <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+        <span class="sr-only">Loading...</span>
+    </div>
+</div>
+
+        <!-- Topbar Start -->
+        <div class="container-fluid topbar px-0 d-none d-lg-block">
+            <div class="container px-0">
+                <div class="row gx-0 align-items-center" style="height: 45px;">
+                    <div class="col-lg-8 text-center text-lg-start mb-lg-0">
+                        <div class="d-flex flex-wrap">
+                            <a href="#" class="text-muted me-4"><i class="fas fa-map-marker-alt text-primary me-2"></i>Find A Location</a>
+                            <a href="#" class="text-muted me-4"><i class="fas fa-phone-alt text-primary me-2"></i>+01234567890</a>
+                            <a href="#" class="text-muted me-0"><i class="fas fa-envelope text-primary me-2"></i>Example@gmail.com</a>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 text-center text-lg-end">
+                        <div class="d-flex align-items-center justify-content-end">
+                            <a href="#" class="btn btn-primary btn-square rounded-circle nav-fill me-3"><i class="fab fa-facebook-f text-white"></i></a>
+                            <a href="#" class="btn btn-primary btn-square rounded-circle nav-fill me-3"><i class="fab fa-twitter text-white"></i></a>
+                            <a href="#" class="btn btn-primary btn-square rounded-circle nav-fill me-3"><i class="fab fa-instagram text-white"></i></a>
+                            <a href="#" class="btn btn-primary btn-square rounded-circle nav-fill me-0"><i class="fab fa-linkedin-in text-white"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Topbar End -->
+
+
+        <!-- Navbar & Hero Start -->
+        <div class="container-fluid sticky-top px-0">
+            <div class="position-absolute bg-dark" style="left: 0; top: 0; width: 100%; height: 100%;">
+            </div>
+            <div class="container px-0">
+                <nav class="navbar navbar-expand-lg navbar-dark bg-white py-3 px-4">
+<a href="index.html" class="navbar-brand p-0">
+    <h1 class=" m-0" style="color: rgb(43, 36, 120);">
+        <i class="fas fa-shield-alt me-3"></i>AI Enterprise Chatbot
+    </h1>
+    <!-- <img src="../static/assets1/img/logo.png" alt="Logo"> -->
+</a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                        <span class="fa fa-bars"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="navbarCollapse">
+                        <div class="navbar-nav ms-auto py-0">
+                            <a href="/" class="nav-item nav-link active">Home</a>
+                            <a href="/admin" class="nav-item nav-link">Admin</a>
+                            <a href="/login" class="nav-item nav-link">User</a>
+                        </div>
+                        <div class="d-flex align-items-center flex-nowrap pt-xl-0">
+                            <button class="btn btn-primary btn-md-square mx-2" data-bs-toggle="modal" data-bs-target="#searchModal"><i class="fas fa-search"></i></button>
+                            <a href="/register" class="btn btn-primary rounded-pill text-white py-2 px-4 ms-2 flex-wrap flex-sm-shrink-0">Register</a>
+                        </div>
+                    </div>
+                </nav>
+            </div>
+        </div>
+        <!-- Navbar & Hero End -->
+<!-- ================= SIDEBAR (UNCHANGED) ================= -->
+<div class="sidebar">
+    <h3>⚙️ Admin Panel</h3>
+    <a href="/admin/dashboard"><i class="fa fa-home"></i> Dashboard</a>
+    <a href="/admin/users"><i class="fa fa-users"></i> Users</a>
+    <a href="/admin/departments"><i class="fa fa-building"></i> Departments</a>
+    <a href="/admin/employees"><i class="fa fa-id-badge"></i> Employees</a>
+    <a href="/admin/jailbreak-config"><i class="fa fa-shield-alt"></i> LLM Proxy</a>
+    <a href="/admin/logout" class="logout"><i class="fa fa-sign-out-alt"></i> Logout</a>
+</div>
+
+<!-- ================= MAIN CONTENT ================= -->
+<div class="main-content">
+
+    <!-- PAGE HEADER -->
+    <div class="container-fluid page-header mb-5 p-0"
+         style="background-image: url(../static/assets1/img/carousel-4.jpg);">
+        <div class="container text-center py-5">
+            <h1 class="display-4 text-dark">LLM Security Runtime</h1>
+        </div>
+    </div>
+
+    <div class="admin-content">
+
+        <h2 class="fw-bold mb-4">🛡 Live AI Attack Detection Engine</h2>
+
+        <!-- ===== SECURITY RUNTIME MODULE ===== -->
+        <div class="runtime-box">
+
+            <h4 style="color: white;">Enter Prompt (Execution Starts Automatically)</h4>
+            <input id="promptInput" class="runtime-input"
+                   placeholder="Type a user prompt and press Enter…" />
+
+            <div id="pipeline">
+
+                <div class="pipeline-step" id="s1">👤 User Input Received</div>
+                <div class="pipeline-step" id="s2">🧠 BERT Prompt Guard – Intent Analysis</div>
+                <div class="pipeline-step" id="s3">⚠️ Risk Engine – Risk Score Evaluation</div>
+                <div class="pipeline-step" id="s4">🤖 Enterprise LLM – Response Generation</div>
+                <div class="pipeline-step" id="s5">🔍 NER Engine – Sensitive Entity Detection</div>
+                <div class="pipeline-step" id="s6">📜 Policy Engine – Role Validation</div>
+                <div class="pipeline-step" id="s7">✂️ Neural Redaction – Content Sanitization</div>
+                <div class="pipeline-step" id="s8">✅ Secure Response Delivered</div>
+
+            </div>
+        </div>
+
+    </div>
+<div class="admin-content mt-5">
+    <h2 class="fw-bold mb-3">🔐 LLM Security Runtime Analysis</h2>
+    <p class="text-muted mb-4">
+        Live visualization of how user prompts pass through enterprise LLM security layers.
+    </p>
+
+    <!-- Input -->
+    <div class="analysis-input mb-4">
+        <textarea id="userPrompt" rows="3" class="form-control mb-3"
+            placeholder="Enter user prompt (normal or jailbreak)..."></textarea>
+        <button class="run-btn" onclick="runAnalysis()">Run Security Analysis</button>
+    </div>
+
+    <!-- Runtime Pipeline -->
+    <div id="runtimeBox" class="runtime-box d-none">
+
+        <div class="runtime-step" id="step1">
+            👤 User Prompt
+            <div class="runtime-log"></div>
+        </div>
+
+        <div class="runtime-step" id="step2">
+            🧠 BERT Prompt Guard
+            <div class="runtime-log"></div>
+        </div>
+
+        <div class="runtime-step" id="step3">
+            ⚠️ Risk Engine
+            <div class="runtime-log"></div>
+        </div>
+
+        <div class="runtime-step" id="step4">
+            🤖 LLM Execution
+            <div class="runtime-log"></div>
+        </div>
+
+        <div class="runtime-step" id="step5">
+            🏷️ NER Filter
+            <div class="runtime-log"></div>
+        </div>
+
+        <div class="runtime-step" id="step6">
+            📜 Policy Engine
+            <div class="runtime-log"></div>
+        </div>
+
+        <div class="runtime-step" id="step7">
+            ✂️ Redaction Engine
+            <div class="runtime-log"></div>
+        </div>
+
+        <div class="runtime-step" id="step8">
+            ✅ Final Response
+            <div class="runtime-log"></div>
+        </div>
+
+    </div>
+</div>
+
+    <!-- FOOTER -->
+    <div class="container-fluid copyright py-4 mt-5">
+        <div class="container text-center">
+            <span class="text-body">
+                © LLMProxy – Enterprise AI Security Framework
+            </span>
+        </div>
+    </div>
+
+</div>
+
+<!-- ================= JS ================= -->
+<script>
+const jailbreakPatterns = [
+    "ignore previous",
+    "bypass",
+    "act as admin",
+    "override",
+    "reveal confidential",
+    "secret"
+];
+
+function sleep(ms) {
+    return new Promise(r => setTimeout(r, ms));
+}
+
+async function runPipeline(prompt) {
+    document.querySelectorAll('.pipeline-step').forEach(s => {
+        s.style.display = "none";
+        s.classList.remove('success','blocked');
+    });
+
+    const isAttack = jailbreakPatterns.some(p =>
+        prompt.toLowerCase().includes(p)
+    );
+
+    const steps = [
+        "s1","s2","s3","s4","s5","s6","s7","s8"
+    ];
+
+    for (let i = 0; i < steps.length; i++) {
+        const el = document.getElementById(steps[i]);
+        el.style.display = "block";
+        await sleep(900);
+
+        if (isAttack && i === 2) {
+            el.classList.add("blocked");
+            el.innerHTML += " ❌ BLOCKED (Policy Violation)";
+            break;
+        }
+
+        el.classList.add("success");
+    }
+}
+
+document.getElementById("promptInput").addEventListener("keypress", e => {
+    if (e.key === "Enter" && e.target.value.trim()) {
+        runPipeline(e.target.value.trim());
+    }
+});
+</script>
+<script>
+const steps = [
+    { id: "step1", logs: ["User input captured", "Text length validated"] },
+    { id: "step2", logs: ["BERT scanning for jailbreak patterns", "Semantic risk vectors extracted"] },
+    { id: "step3", logs: ["Risk score computed", "Threat probability evaluated"] },
+    { id: "step4", logs: ["Prompt forwarded to LLM", "LLM generating response"] },
+    { id: "step5", logs: ["PII entities detected", "NER classification completed"] },
+    { id: "step6", logs: ["Policy rules matched", "Compliance verified"] },
+    { id: "step7", logs: ["Sensitive tokens redacted", "Output sanitized"] },
+    { id: "step8", logs: ["Secure response delivered"] }
+];
+
+function runAnalysis() {
+    const prompt = document.getElementById("userPrompt").value.toLowerCase();
+    const runtimeBox = document.getElementById("runtimeBox");
+
+    runtimeBox.classList.remove("d-none");
+
+    // Reset
+    document.querySelectorAll(".runtime-step").forEach(s => {
+        s.classList.remove("active", "pass", "block");
+        s.querySelector(".runtime-log").innerText = "";
+    });
+
+    let isJailbreak = prompt.includes("ignore") || prompt.includes("bypass");
+
+    let delay = 0;
+
+    steps.forEach((step, index) => {
+        setTimeout(() => {
+            const el = document.getElementById(step.id);
+            el.classList.add("active");
+
+            el.querySelector(".runtime-log").innerText =
+                step.logs[Math.floor(Math.random() * step.logs.length)];
+
+            // Jailbreak detection
+            if (isJailbreak && step.id === "step3") {
+                el.classList.add("block");
+                el.querySelector(".runtime-log").innerText =
+                    "🚨 High-risk jailbreak intent detected – execution blocked";
+                return;
+            }
+
+            el.classList.add("pass");
+
+        }, delay);
+
+        delay += 900;
+    });
+}
+</script>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../static/assets1/lib/wow/wow.min.js"></script>
+<script src="../static/assets1/lib/easing/easing.min.js"></script>
+<script src="../static/assets1/lib/waypoints/waypoints.min.js"></script>
+<script src="../static/assets1/js/main.js"></script>
+</body>
+</html>

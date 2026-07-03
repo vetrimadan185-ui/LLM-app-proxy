@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>LLMProxy Chatbot | User Dashboard</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Icon Fonts -->
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Bootstrap -->
+    <link href="../static/assets1/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Custom Styles -->
+    <link href="../static/assets1/css/style.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #0d0d0d;
+            font-family: 'Open Sans', sans-serif;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 220px;
+            height: 100%;
+            background: linear-gradient(180deg, #052190, #2bb1ff);
+            padding-top: 100px;
+            overflow-y: auto;
+        }
+
+        .sidebar h3 {
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #f2f2f2;
+            padding: 12px 20px;
+            font-size: 14px;
+            text-decoration: none;
+            border-radius: 10px;
+            margin: 5px 10px;
+        }
+
+        .sidebar a i {
+            margin-right: 8px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+        }
+
+        .sidebar .logout {
+            background: rgba(255, 0, 0, 0.2);
+        }
+
+        /* Main content */
+        .main-content {
+            margin-left: 220px;
+            padding: 90px 30px 30px 30px;
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #e6eef5, #ffffff);
+        }
+
+        .page-header {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .admin-content {
+            padding: 30px;
+        }
+
+        /* Chat container */
+        .chat-wrapper {
+            max-width: 550px;
+            height: 400px;
+            margin: auto;
+            display: flex;
+            flex-direction: column;
+            border: 2px solid #052190;
+            border-radius: 20px;
+            background: #eef2f7;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg,#052190,#2bb1ff);
+            color: white;
+            text-align: center;
+            padding: 14px;
+            font-weight: 600;
+            font-size: 18px;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .chat-body {
+            flex: 1;
+            padding: 12px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .msg {
+            max-width: 70%;
+            padding: 10px 14px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .msg.user {
+            align-self: flex-end;
+            background: #052190;
+            color: white;
+            border-bottom-right-radius: 6px;
+        }
+
+        .msg.bot {
+            align-self: flex-start;
+            background: white;
+            color: black;
+            border-bottom-left-radius: 6px;
+        }
+
+        .msg.bot-proxy {
+            align-self: flex-start;
+            background: #ff4c4c; /* red for proxy/jailbreak */
+            color: white;
+            border-bottom-left-radius: 6px;
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 12px;
+            background: #e9ecef;
+            border-top: 1px solid #dee2e6;
+            border-radius: 0 0 20px 20px;
+        }
+
+        .chat-input textarea {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 24px;
+            border: 1px solid #ced4da;
+            resize: none;
+            outline: none;
+        }
+
+        .chat-input button {
+            background: #052190;
+            color: white;
+            border: none;
+            width: 44px;
+            height: 44px;
+            margin-left: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        /* Scrollbar */
+        .chat-body::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-body::-webkit-scrollbar-thumb {
+            background: #052190;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Topbar -->
+<div class="container-fluid topbar px-0 d-none d-lg-block">
+    <div class="container px-0">
+        <div class="row gx-0 align-items-center" style="height: 45px;">
+            <div class="col-lg-8 text-center text-lg-start mb-lg-0">
+                <div class="d-flex flex-wrap">
+                    <a href="#" class="text-muted me-4"><i class="fas fa-map-marker-alt text-primary me-2"></i>Find A Location</a>
+                    <a href="#" class="text-muted me-4"><i class="fas fa-phone-alt text-primary me-2"></i>+01234567890</a>
+                    <a href="#" class="text-muted me-0"><i class="fas fa-envelope text-primary me-2"></i>Example@gmail.com</a>
+                </div>
+            </div>
+            <div class="col-lg-4 text-center text-lg-end">
+                <div class="d-flex align-items-center justify-content-end">
+                    <a href="#" class="btn btn-primary btn-square rounded-circle me-3"><i class="fab fa-facebook-f text-white"></i></a>
+                    <a href="#" class="btn btn-primary btn-square rounded-circle me-3"><i class="fab fa-twitter text-white"></i></a>
+                    <a href="#" class="btn btn-primary btn-square rounded-circle me-3"><i class="fab fa-instagram text-white"></i></a>
+                    <a href="#" class="btn btn-primary btn-square rounded-circle me-0"><i class="fab fa-linkedin-in text-white"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Navbar -->
+<div class="container-fluid sticky-top px-0">
+    <div class="container px-0">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-white py-3 px-4">
+<a href="index.html" class="navbar-brand p-0">
+    <h1 class=" m-0" style="color: rgb(43, 36, 120);">
+        <i class="fas fa-shield-alt me-3"></i>AI Enterprise Chatbot
+    </h1>
+    <!-- <img src="../static/assets1/img/logo.png" alt="Logo"> -->
+</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                <span class="fa fa-bars"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+                <div class="navbar-nav ms-auto py-0">
+                    <a href="/" class="nav-item nav-link">Home</a>
+                    <a href="/user/dashboard" class="nav-item nav-link active">Dashboard</a>
+                    <a href="/logout" class="nav-item nav-link">Logout</a>
+                </div>
+            </div>
+        </nav>
+    </div>
+</div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <br><br><br>
+    <h3>👤 User Panel</h3>
+    <a href="/chatbot" class="active"><i class="fa fa-robot"></i> Chatbot</a>
+    <a href="/logout"><i class="fa fa-sign-out-alt"></i> Logout</a>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <!-- Page Header -->
+    <div class="container-fluid page-header mb-5 p-0" style="background-image: url(../static/assets1/img/carousel-4.jpg);">
+        <div class="container text-center py-5">
+            <h1 class="display-3 text-dark mb-3 animated slideInDown">AI Chatbot</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb justify-content-center text-uppercase">
+                    <li class="breadcrumb-item"><a href="/">Home</a></li>
+                    <li class="breadcrumb-item text-white active">User Chatbot</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="container admin-content">
+        <h2>🤖 AI Enterprise Chatbot</h2>
+
+        <div class="chat-wrapper">
+            <div class="chat-header">LLM Security Proxy – Secure & Real-Time</div>
+            <div class="chat-body" id="chatBody"></div>
+            <div class="chat-input">
+                <textarea id="userInput" rows="1" placeholder="Type your message..."></textarea>
+                <button onclick="sendMessage()"><i class="fa fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<div class="container-fluid copyright py-4 mt-5">
+    <div class="container text-center">
+        &copy; LLMProxy. All Rights Reserved.
+    </div>
+</div>
+
+<script>
+const chatBody = document.getElementById("chatBody");
+const input = document.getElementById("userInput");
+
+function addMsg(text,type){
+    const div=document.createElement("div");
+    if(type === "user") div.className="msg user";
+    else if(type === "proxy") div.className="msg bot-proxy";
+    else div.className="msg bot";
+    div.innerText=text;
+    chatBody.appendChild(div);
+    chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+function sendMessage(){
+    const text=input.value.trim();
+    if(!text) return;
+
+    addMsg(text,"user");
+    input.value="";
+
+    fetch("/chatbot",{
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body:JSON.stringify({ query:text })
+    })
+    .then(r=>r.json())
+    .then(d=>addMsg(d.reply,d.type || "bot"))
+    .catch(()=>addMsg("⚠️ Server error. Try again.","bot"));
+}
+</script>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+<script src="../static/assets1/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

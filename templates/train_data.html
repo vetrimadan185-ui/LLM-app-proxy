@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="admin-wrapper">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h3>Admin Panel</h3>
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/train">Train Chatbot</a>
+        <a href="/admin/users">View Users</a>
+        <a href="/admin/logout" class="logout">Logout</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="admin-content">
+        <h2>Train Chatbot</h2>
+
+        <!-- Excel Upload -->
+        <div class="form-box">
+            <h3>📂 Upload Training Excel File</h3>
+            <form method="post" enctype="multipart/form-data">
+                <input type="file" name="excel_file" accept=".xlsx" required>
+                <button class="btn primary">Upload & Train</button>
+            </form>
+        </div>
+
+        <hr style="margin:30px 0;">
+
+        <!-- Manual Training -->
+        <div class="form-box">
+            <h3>✍ Manual Training Entry</h3>
+            <form method="post">
+                <textarea name="prompt" placeholder="Prompt" required></textarea>
+
+                <select name="label" required>
+                    <option value="">Select Label</option>
+                    <option value="normal">Normal</option>
+                    <option value="jailbreak">Jailbreak</option>
+                </select>
+
+                <textarea name="reply" placeholder="Chatbot Reply" required></textarea>
+
+                <button class="btn secondary">Add Training Data</button>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

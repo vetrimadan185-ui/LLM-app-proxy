@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="admin-content">
+    <h2>Welcome, {{ employee.name }} 👋</h2>
+
+    <div class="card">
+        <p><b>Department:</b> {{ employee.department_name }}</p>
+        <p><b>Role:</b> {{ employee.role }}</p>
+        <p><b>Email:</b> {{ employee.email }}</p>
+        <p><b>Username:</b> {{ employee.username }}</p>
+    </div>
+</div>
+
+{% endblock %}
+em
